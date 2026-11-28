@@ -14,10 +14,12 @@ const mime = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; chars
   '.css':'text/css; charset=utf-8', '.svg':'image/svg+xml', '.png':'image/png',
   '.webmanifest':'application/manifest+json' };
 
+const accessPage = fs.readFileSync(path.join(__dirname, 'money-access.html'), 'utf8');
 function gate(error = '') {
-  return `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#103e34"><meta name="robots" content="noindex,nofollow"><title>Friends preview · VARVERO Money</title><style>
-*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:#f1f5ec;color:#153e32;font:16px/1.5 system-ui,-apple-system,sans-serif;padding:18px}main{width:min(100%,430px);background:#fff;border:1px solid #dce5d9;border-radius:23px;overflow:hidden;box-shadow:0 16px 55px #173e2510}header{background:#103e34;color:white;padding:28px 30px 30px}.brand{display:flex;align-items:center;gap:9px;color:#e0f79e;font-weight:760;font-size:18px;letter-spacing:-.6px}.brand svg{height:27px;width:27px}.brand small{color:#ebf3e5;font-weight:450;font-size:15px}h1{margin:28px 0 0;font-size:34px;line-height:1.15;letter-spacing:-1.5px;font-weight:590}form{padding:25px 30px 30px}label{display:block;font-size:13px;font-weight:650}input{width:100%;font:inherit;border:1px solid #c1cfbf;border-radius:9px;margin:7px 0 0;padding:12px 13px;background:#fafcf8;color:#103e34}input:focus-visible,button:focus-visible{outline:3px solid #79a580;outline-offset:2px}button{border:0;padding:13px;background:#d9f49b;color:#123e31;font:650 15px system-ui;border-radius:9px;width:100%;cursor:pointer;margin-top:18px}p{font-size:13px;color:#55665b;line-height:1.6;margin:0 0 18px}.error{color:#993e32;margin:8px 0 0}.note{margin:16px 0 0;font-size:12px;text-align:center}
-</style></head><body><main><header><div class="brand"><svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><path d="m8 17 14 1 11 20-7 11zm28 2 18-5-21 36-4-10z"/></svg>VARVERO <small>Money</small></div><h1>Friends preview</h1></header><form method="post" action="/money/unlock"><p>Enter the access key Khalid shared with you to explore the banking demo.</p><label for="key">Access key</label><input id="key" name="key" type="password" autocomplete="off" autocapitalize="characters" spellcheck="false" required maxlength="60">${error ? '<p class="error" role="alert">'+error+'</p>' : ''}<button>Open demo</button><p class="note">All balances and payments are simulated.</p></form></main></body></html>`;
+  const errorText = error.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  return accessPage
+    .replace('<!--input-state-->', error ? 'aria-invalid="true" aria-describedby="access-error"' : '')
+    .replace('<!--access-error-->', error ? '<p id="access-error" class="error" role="alert">' + errorText + '</p>' : '');
 }
 function signature(payload) {
   return createHmac('sha256', sessionSecret).update(payload).digest('base64url');

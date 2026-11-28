@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#103e34">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Account access · VARVERO Money</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='17' fill='%23103e34'/%3E%3Cpath d='m10 17 13 1 11 20-7 11zm27 2 17-5-21 36-4-10z' fill='%23ddf89a'/%3E%3C/svg%3E">
+  <style>
+    :root{color-scheme:light;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#163c31;background:#f9faf6;-webkit-font-smoothing:antialiased}
+    *{box-sizing:border-box}
+    body{margin:0}
+    .access{min-height:100vh;min-height:100svh;display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr)}
+    .identity{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:100%;padding:clamp(28px,4.4vw,78px);overflow:hidden;isolation:isolate;color:#f0f6df;background:radial-gradient(ellipse at 86% 26%,#3b6b59 0,transparent 48%),radial-gradient(ellipse at 29% 79%,#204d3f 0,transparent 53%),linear-gradient(149deg,#0b302b 0%,#164237 54%,#0a2925 100%)}
+    .identity::before{content:"";z-index:-1;position:absolute;inset:0;background:linear-gradient(124deg,transparent 34%,#b3d7aa0d 49%,transparent 62%)}
+    .brand{display:inline-flex;align-items:center;gap:13px;align-self:flex-start;position:relative;z-index:1;user-select:none}
+    .brand svg{width:41px;height:41px;color:#dff4ab}.wordmark{font-size:21px;font-weight:750;letter-spacing:-1.2px;line-height:1}.wordmark sup{font-size:7px;margin-left:2px;vertical-align:top;line-height:1.6}
+    .wordmark small{display:block;font-size:8px;letter-spacing:4px;font-weight:650;margin-top:6px;margin-left:1px}
+    .sculpture{position:absolute;left:50%;top:49%;width:min(84%,610px);transform:translate(-50%,-50%);pointer-events:none}
+    .sculpture svg{display:block;width:100%;height:auto;overflow:visible}
+    .brand-footer{margin-top:auto;display:flex;align-items:center;gap:12px;font-size:9px;font-weight:600;letter-spacing:2.5px;color:#c0d2c5}.brand-footer::before{content:"";width:28px;height:1px;background:#c5dcbd9c}
+    .entry{display:grid;grid-template-rows:1fr auto 1fr;padding:clamp(28px,4.4vw,78px);min-width:0}
+    .form-wrap{grid-row:2;width:min(100%,385px);justify-self:center}
+    h1{margin:0;color:#153c31;font-weight:560;font-size:clamp(40px,3.85vw,64px);line-height:1.05;letter-spacing:-.057em}
+    .intro{margin:16px 0 32px;font-size:15px;line-height:1.6;color:#54675d}
+    label{display:block;font-size:13px;line-height:1.5;font-weight:650;margin:0 0 9px}
+    .key-field{display:flex;align-items:center;gap:12px;padding:0 16px;border:1px solid #b9c9bf;border-radius:9px;background:#fff;transition:border-color .15s,box-shadow .15s}
+    .key-field:focus-within{border-color:#34735c;box-shadow:0 0 0 3px #dce9d8}
+    .key-field svg{flex:none;width:18px;height:18px;color:#668375}
+    input{margin:0;width:100%;min-width:0;min-height:54px;border:0;color:#173e30;background:transparent;font:inherit;outline:0}
+    input::placeholder{color:#78877d;opacity:1}
+    button{margin:14px 0 0;display:flex;align-items:center;justify-content:space-between;gap:15px;border:1px solid #123f33;border-radius:9px;width:100%;padding:0 19px;min-height:53px;background:#143f33;color:#f5f8eb;line-height:1.2;font-family:inherit;font-size:15px;font-weight:650;cursor:pointer;transition:background .18s,transform .15s}
+    button:hover{background:#205341}button:active{transform:translateY(1px)}button:focus-visible{outline:3px solid #779b75;outline-offset:3px}button svg{width:18px;height:18px;color:#dff2ad}
+    .error{font-size:13px;color:#9b3b32;margin:9px 0 2px}.key-field:has([aria-invalid=true]){border-color:#a25447}
+    .entry-footer{grid-row:3;align-self:end;justify-self:center;width:min(100%,385px);padding-top:24px;border-top:1px solid #dce4dc;color:#5d6d63;display:flex;align-items:center;gap:9px;font-size:12px;line-height:1.5}
+    .entry-footer svg{width:16px;height:16px;flex:none}
+    .metal-body{transform-origin:50% 52%;transform-box:view-box}
+    @media(prefers-reduced-motion:no-preference){
+      .metal-body{animation:turn 8s ease-in-out infinite}
+      .face-sheen{animation:reflect 8s ease-in-out infinite}
+      .cast-shadow{animation:shadow 8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+      @keyframes turn{0%,100%{transform:perspective(820px) rotateY(-8deg) rotateZ(-2deg) translateY(2px)}50%{transform:perspective(820px) rotateY(9deg) rotateZ(1.2deg) translateY(-5px)}}
+      @keyframes reflect{0%,18%{transform:translateX(-410px)}72%,100%{transform:translateX(600px)}}
+      @keyframes shadow{0%,100%{opacity:.57;transform:scaleX(1)}50%{opacity:.43;transform:scaleX(.9)}}
+    }
+    @media(max-width:740px){
+      .access{display:flex;flex-direction:column}
+      .identity{min-height:0;height:clamp(210px,35svh,320px);flex:none;padding:23px max(24px,env(safe-area-inset-left));}
+      .brand{gap:8px}.brand svg{width:30px;height:30px}.wordmark{font-size:17px}.wordmark small{font-size:7px;letter-spacing:3px;margin-top:4px}
+      .sculpture{top:55%;width:min(78%,310px);left:56%}.brand-footer{display:none}
+      .entry{flex:1;display:flex;flex-direction:column;align-items:center;padding:clamp(28px,6.9vw,49px) max(25px,env(safe-area-inset-left)) max(25px,env(safe-area-inset-bottom))}
+      .form-wrap,.entry-footer{width:min(100%,440px)}.form-wrap{margin:auto 0}
+      h1{font-size:clamp(38px,8vw,48px)}.intro{margin:11px 0 25px;font-size:14px}
+      .entry-footer{align-self:center;margin-top:clamp(30px,6svh,64px);padding-top:17px}
+    }
+    @media(max-height:550px) and (min-width:741px){.entry{padding-block:25px}.entry-footer{padding-top:12px}.sculpture{width:min(64%,420px)}.intro{margin-bottom:22px}}
+  </style>
+</head>
+<body>
+  <main class="access">
+    <header class="identity">
+      <div class="brand" aria-label="VARVERO Money">
+        <svg viewBox="4 7 56 50" fill="currentColor" aria-hidden="true"><path d="m10 17 13 1 11 20-7 11zm27 2 17-5-21 36-4-10z"/></svg>
+        <span class="wordmark">VARVERO<sup>®</sup><small>MONEY</small></span>
+      </div>
+      <div class="sculpture" aria-hidden="true"><svg viewBox="0 0 540 440" xmlns="http://www.w3.org/2000/svg"><defs>
+<linearGradient id="metal" x1="0" y1="0" x2=".93" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#f3f6ce"/><stop offset=".18" stop-color="#d2dec2"/><stop offset=".37" stop-color="#99b7a8"/><stop offset=".54" stop-color="#e9ecd3"/><stop offset=".7" stop-color="#b0c4b0"/><stop offset="1" stop-color="#647f73"/></linearGradient>
+<linearGradient id="wallLight" x2=".8" y2="1"><stop stop-color="#b3c5af"/><stop offset=".24" stop-color="#416456"/><stop offset=".72" stop-color="#698576"/><stop offset="1" stop-color="#2c5144"/></linearGradient>
+<linearGradient id="wallDark" x2=".65" y2="1"><stop stop-color="#819f8e"/><stop offset=".22" stop-color="#315547"/><stop offset="1" stop-color="#183b33"/></linearGradient>
+<linearGradient id="gleam"><stop stop-color="#ffffde" stop-opacity="0"/><stop offset=".49" stop-color="#ffffdf" stop-opacity=".22"/><stop offset="1" stop-color="#ffffdf" stop-opacity="0"/></linearGradient>
+<pattern id="brush" width="3.5" height="3.5" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)"><path d="M0 .5H3.5" stroke="#fff" stroke-opacity=".15" stroke-width=".6"/><path d="M0 2.5H3.5" stroke="#143e33" stroke-opacity=".17" stroke-width=".5"/></pattern>
+<radialGradient id="softShadow"><stop stop-color="#061f18" stop-opacity=".77"/><stop offset="1" stop-color="#041f16" stop-opacity="0"/></radialGradient>
+<clipPath id="markFace"><path d="M51.00,108.10 L167.58,99.50 L283.08,251.20 L230.46,351.60 Z M293.06,89.60 L439.96,26.00 L284.74,352.10 L240.34,274.30 Z"/></clipPath></defs>
+<ellipse class="cast-shadow" cx="272" cy="399" rx="140" ry="12" fill="url(#softShadow)" opacity=".55"/>
+<g class="metal-body"><path d="M283.08,251.20 L230.46,351.60 L242.46,368.60 L295.08,268.20 Z" fill="url(#wallLight)" stroke="#779888" stroke-width=".65"/><path d="M230.46,351.60 L51.00,108.10 L63.00,125.10 L242.46,368.60 Z" fill="url(#wallDark)" stroke="#779888" stroke-width=".65"/><path d="M439.96,26.00 L284.74,352.10 L296.74,369.10 L451.96,43.00 Z" fill="url(#wallLight)" stroke="#779888" stroke-width=".65"/><path d="M51.00,108.10 L167.58,99.50 L283.08,251.20 L230.46,351.60 Z M293.06,89.60 L439.96,26.00 L284.74,352.10 L240.34,274.30 Z" fill="url(#metal)"/><g clip-path="url(#markFace)"><path d="M0 0h540v440H0z" fill="url(#brush)"/><g class="face-sheen"><path d="m-200 0 112 0 192 440h-112z" fill="url(#gleam)"/></g></g></g></svg></div>
+      <div class="brand-footer">VARVERO GROUP</div>
+    </header>
+    <section class="entry" aria-labelledby="access-title">
+      <div class="form-wrap">
+        <h1 id="access-title">Account access</h1>
+        <p class="intro">Enter your access key to open VARVERO Money.</p>
+        <form method="post" action="/money/unlock">
+          <label for="key">Access key</label>
+          <div class="key-field">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="11" rx="2.3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2.3"/></svg>
+            <input id="key" name="key" type="password" autocomplete="off" autocapitalize="characters" spellcheck="false" required maxlength="60" placeholder="Enter access key" <!--input-state-->>
+          </div>
+          <!--access-error-->
+          <button type="submit">Continue<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+        </form>
+      </div>
+      <footer class="entry-footer"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v5m0-8v1"/></svg>Demonstration account with simulated funds.</footer>
+    </section>
+  </main>
+</body>
+</html>
