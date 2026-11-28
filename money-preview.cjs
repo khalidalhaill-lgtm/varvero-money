@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { unpack } = require('./preview-bundle.cjs');
 const cookieName = 'vm_friends_preview';
+const formCookieName = '__Secure-vm_money_form';
 const sessionSeconds = 60 * 60 * 24 * 7;
 const sessionSecret = randomBytes(32);
 const blocked = new Map();
@@ -15,11 +16,45 @@ const mime = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; chars
   '.webmanifest':'application/manifest+json' };
 
 const accessPage = fs.readFileSync(path.join(__dirname, 'money-access.html'), 'utf8');
-function gate(error = '') {
+const accessFormScript = fs.readFileSync(path.join(__dirname, 'money-access-form.js'));
+function gate(error, formToken) {
   const errorText = error.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
   return accessPage
+    .replace('<!--form-token-->', formToken)
     .replace('<!--input-state-->', error ? 'aria-invalid="true" aria-describedby="access-error"' : '')
     .replace('<!--access-error-->', error ? '<p id="access-error" class="error" role="alert">' + errorText + '</p>' : '');
+}
+function readCookie(req, name) {
+  const entry = (req.headers.cookie || '').split(';').map(c => c.trim()).find(c => c.startsWith(name+'='));
+  return entry ? entry.slice(name.length+1) : '';
+}
+function sendHtml(req, res, status, html, headers = {}) {
+  const bytes = Buffer.isBuffer(html) ? html : Buffer.from(html);
+  res.writeHead(status, {...headers, 'Content-Type':mime['.html'], 'Content-Disposition':'inline', 'Content-Length':bytes.length});
+  res.end(req.method === 'HEAD' ? undefined : bytes);
+}
+function showGate(req, res, status = 200, error = '', headers = {}) {
+  let token = readCookie(req, formCookieName);
+  if (!/^[a-f0-9]{48}$/.test(token)) {
+    token = randomBytes(24).toString('hex');
+    const cookies = headers['Set-Cookie'] ? [headers['Set-Cookie']] : [];
+    headers['Set-Cookie'] = [...cookies, formCookieName+'='+token+'; Path=/money/; Secure; HttpOnly; SameSite=Strict'];
+  }
+  return sendHtml(req, res, status, gate(error, token), headers);
+}
+function isLocalForm(req, submittedToken) {
+  const origin = req.headers.origin;
+  const site = req.headers['sec-fetch-site'];
+  if (site === 'cross-site') return false;
+  const expected = 'https://'+req.headers.host;
+  if (origin && origin !== 'null') return origin === expected;
+  if (req.headers.referer) {
+    try { return new URL(req.headers.referer).origin === expected; } catch { return false; }
+  }
+  if (site === 'same-origin') return true;
+  // Some embedded browsers omit origin metadata. Bind the submitted form to its browser.
+  const token = readCookie(req, formCookieName);
+  return /^[a-f0-9]{48}$/.test(token) && token === submittedToken;
 }
 function signature(payload) {
   return createHmac('sha256', sessionSecret).update(payload).digest('base64url');
@@ -40,46 +75,54 @@ function rateKey(req) {
   return chain.at(-1) || req.socket.remoteAddress || 'unknown';
 }
 async function unlock(req, res) {
-  if (req.headers.origin && req.headers.origin !== 'https://'+req.headers.host) {
-    res.writeHead(403); return res.end();
+  if (!(req.headers['content-type']||'').startsWith('application/x-www-form-urlencoded')) {
+    return showGate(req,res,415,'Please enter the access key in this form.');
   }
-  if (!(req.headers['content-type']||'').startsWith('application/x-www-form-urlencoded')) {res.writeHead(415);return res.end();}
   const client = rateKey(req), now = Date.now();
   for (const [ip,attempt] of blocked) if (attempt.until <= now) blocked.delete(ip);
   const attempt = blocked.get(client) || {count:0,until:now+60000};
   if (attempt.count >= 15) {
-    res.writeHead(429,{'Content-Type':mime['.html'],'Retry-After':String(Math.ceil((attempt.until-now)/1000))});
-    return res.end(gate('Please wait a minute before trying again.'));
+    return showGate(req,res,429,'Please wait a minute before trying again.',{'Retry-After':String(Math.ceil((attempt.until-now)/1000))});
   }
   const parts=[];let length=0;
-  for await (const chunk of req) {length+=chunk.length;if(length>512){res.writeHead(413);return res.end();}parts.push(chunk);}
-  const key=new URLSearchParams(Buffer.concat(parts).toString()).get('key');
+  for await (const chunk of req) {length+=chunk.length;if(length>512)return showGate(req,res,413,'The submitted key is too long.');parts.push(chunk);}
+  const fields=new URLSearchParams(Buffer.concat(parts).toString());
+  if (!isLocalForm(req,fields.get('formToken'))) {
+    return showGate(req,res,403,'Please enter your access key again on this page.');
+  }
+  const key=fields.get('key');
   packed ||= fs.readFileSync(path.join(__dirname,'money-preview.pack'));
   let opened;
   try { opened = unpack(packed, key); } catch {
     attempt.count++; blocked.set(client,attempt);
-    res.writeHead(401,{'Content-Type':mime['.html']});return res.end(gate('That key did not match. Please try again.'));
+    return showGate(req,res,401,'That key did not match. Please try again.');
   }
   content=opened;blocked.delete(client);
-  res.writeHead(303,{'Set-Cookie':sessionCookie(),Location:'/money/'});res.end();
+  return sendHtml(req,res,200,content.get('index.html'),{'Set-Cookie':sessionCookie()});
 }
 async function handle(req,res,pathname) {
   res.setHeader('Cache-Control','private, no-store');
   res.setHeader('X-Robots-Tag','noindex, nofollow, noarchive');
   res.setHeader('X-Content-Type-Options','nosniff');
-  res.setHeader('Referrer-Policy','no-referrer');
-  res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
-  if (req.method==='POST' && pathname==='/money/unlock') return unlock(req,res);
+  res.setHeader('Referrer-Policy','same-origin');
+  res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
+  const entry = ['/money/','/money/index.html','/money/unlock','/money/lock'].includes(pathname);
+  if (req.method==='POST' && (pathname==='/money/' || pathname==='/money/unlock')) return unlock(req,res);
   if (req.method==='POST' && pathname==='/money/lock') {
-    res.writeHead(303,{Location:'/money/','Set-Cookie':cookieName+'=; Path=/money/; Max-Age=0; Secure; HttpOnly; SameSite=Lax'});return res.end();
+    return showGate(req,res,200,'',{'Set-Cookie':cookieName+'=; Path=/money/; Max-Age=0; Secure; HttpOnly; SameSite=Lax'});
   }
   if (!['GET','HEAD'].includes(req.method)) {res.writeHead(405,{Allow:'GET, HEAD'});return res.end();}
   if (pathname==='/money') {res.writeHead(302,{Location:'/money/'});return res.end();}
-  const filename=pathname.slice('/money/'.length)||'index.html';
+  if (pathname==='/money/access-form.js') {
+    res.writeHead(200,{'Content-Type':mime['.js'],'Content-Length':accessFormScript.length});
+    return res.end(req.method==='HEAD'?undefined:accessFormScript);
+  }
+  const filename=entry?'index.html':pathname.slice('/money/'.length);
   if (!hasSession(req)) {
     if (filename!=='index.html') {res.writeHead(401);return res.end();}
-    res.writeHead(200,{'Content-Type':mime['.html']});return res.end(req.method==='HEAD'?undefined:gate());
+    return showGate(req,res);
   }
+  if (entry) return sendHtml(req,res,200,content.get('index.html'));
   const bytes=content.get(filename);
   if(!bytes){res.writeHead(404);return res.end();}
   res.writeHead(200,{'Content-Type':mime[path.extname(filename)],'Content-Length':bytes.length});

@@ -19,6 +19,6 @@ unset vm_preview_key
 node money-preview.cjs
 ```
 
-Open `http://localhost:3000/money/` to test locally. Commit the new encrypted pack. The VARVERO gateway uses matching copies of the pack, the access page (money-access.html), `money-preview.cjs` and `preview-bundle.cjs`. Release the matching files to the gateway repository and deploy its normal service. To change the access key, unpack with the current key and repack with a newly generated key.
+Open `http://localhost:3000/money/` to test locally. Commit the new encrypted pack. The VARVERO gateway uses matching copies of the pack, the access page (money-access.html), its form script (money-access-form.js), `money-preview.cjs` and `preview-bundle.cjs`. Release the matching files to the gateway repository and deploy its normal service. To change the access key, unpack with the current key and repack with a newly generated key.
 
 The unencrypted development directory and access key stay out of Git. Returning visitors can lock their session from the Demo mode menu.
